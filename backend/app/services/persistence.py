@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from app.models.db import CommandRecord, EventRecord, SessionLocal, SimulationRunRecord, init_db
+from app.models.db import CommandRecord, EventRecord, SimulationRunRecord, get_session, init_db
 from app.models.domain import ParsedCommand, SimulationEvent
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,7 @@ class PersistenceService:
     def initialize(self) -> None:
         try:
             init_db()
-            with SessionLocal() as db:
+            with get_session() as db:
                 run = SimulationRunRecord(name="AISLE 9 AI Live Session")
                 db.add(run)
                 db.commit()
@@ -34,7 +34,7 @@ class PersistenceService:
         if not self.enabled:
             return
         try:
-            with SessionLocal() as db:
+            with get_session() as db:
                 db.add(
                     EventRecord(
                         run_id=self.run_id,
@@ -57,7 +57,7 @@ class PersistenceService:
         if not self.enabled:
             return
         try:
-            with SessionLocal() as db:
+            with get_session() as db:
                 db.add(
                     CommandRecord(
                         raw_text=cmd.sanitized_text or cmd.raw_text,
